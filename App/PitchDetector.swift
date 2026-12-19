@@ -36,6 +36,9 @@ final class PitchDetector: ObservableObject {
                                     options: [.defaultToSpeaker])
             try session.setActive(true)
             AudioSynth.shared.recordingActive = true
+            // 会话切到 playAndRecord 后，合成引擎可能被系统停掉，
+            // 立刻确认它在新会话下跑着，聆听中点「听听」参考音才能外放
+            AudioSynth.shared.ensureStarted()
         } catch { }
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)

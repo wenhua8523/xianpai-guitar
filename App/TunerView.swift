@@ -97,7 +97,7 @@ struct TunerView: View {
                         }
                         .disabled(capo == 0)
                         Divider().frame(height: 26)
-                        Text(capo == 0 ? "变调夹" : "变调夹 \(capo) 品")
+                        Text(capo == 0 ? "变调夹" : "夹 \(capo) 品")
                             .font(.system(size: 17, weight: .semibold))
                             .frame(minWidth: 76)
                         Divider().frame(height: 26)
@@ -107,7 +107,8 @@ struct TunerView: View {
                         }
                         .disabled(capo == 7)
                     }
-                    .foregroundColor(Palette.ink)
+                    // 白底卡片 + 橙红字（与左边「标准调弦」同为白底风格）
+                    .foregroundColor(Palette.accent)
                     .background(Palette.card)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -175,7 +176,41 @@ struct TunerView: View {
                                 .foregroundColor(Palette.subInk)
                         }
                     }
-                    .padding(.bottom, 14)
+                    .padding(.bottom, capo > 0 ? 10 : 14)
+
+                    // 变调夹状态行：与右上角品数同步，右边可归零
+                    if capo > 0 {
+                        HStack(spacing: 8) {
+                            Image(systemName: "music.note.list")
+                                .foregroundColor(Palette.accent)
+                            Text("变调夹 · 第 \(capo) 品")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(Palette.accent)
+                            Spacer()
+                            Button {
+                                capo = 0
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "xmark")
+                                        .font(.system(size: 12, weight: .bold))
+                                    Text("归零")
+                                        .font(.system(size: 15, weight: .semibold))
+                                }
+                                .foregroundColor(Palette.accent)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Palette.card)
+                                .clipShape(Capsule())
+                                .overlay(Capsule().stroke(Palette.accent.opacity(0.45), lineWidth: 1))
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Palette.accentSoft.opacity(0.55))
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 14)
+                    }
                 }
                 .xpCard(radius: 26)
 

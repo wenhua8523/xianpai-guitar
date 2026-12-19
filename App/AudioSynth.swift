@@ -40,12 +40,14 @@ final class AudioSynth {
         let session = AVAudioSession.sharedInstance()
         do {
             if recordingActive {
-                // 录音中：保持 playAndRecord 并强制走扬声器，参考音也能外放
-                if session.category != .playAndRecord {
+                // 录音中：保持 playAndRecord 并强制走扬声器，参考音也能外放。
+                // 类别或模式任一不对都重设（只查类别会漏掉 .measurement 残留）
+                if session.category != .playAndRecord || session.mode != .default {
                     try session.setCategory(.playAndRecord, mode: .default,
                                             options: [.defaultToSpeaker])
                 }
-            } else if session.category != .playback {
+                try session.overrideOutputAudioPort(.speaker)
+            } else if session.category != .playback || session.mode != .default {
                 // .playback 不受静音开关影响
                 try session.setCategory(.playback, mode: .default, options: [])
             }
@@ -80,13 +82,25 @@ final class AudioSynth {
     private func play(_ buffer: AVAudioPCMBuffer?, delay: Double = 0, volume: Float = 1) {
         guard let buffer else { return }
         ensureStarted()
-        player.volume = volume
         if delay <= 0 {
-            player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+            schedule(buffer, volume: volume)
         } else {
+            // 延迟播放（扫弦/分解/连播）到点时再确认一次会话与引擎，
+            // 防止等待期间引擎被系统停掉导致后面的音全哑
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-                self?.player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+                guard let self else { return }
+                self.ensureStarted()
+                self.schedule(buffer, volume: volume)
             }
+        }
+    }
+
+    private func schedule(_ buffer: AVAudioPCMBuffer, volume: Float) {
+        player.volume = volume
+        player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+        // 双保险：schedule 后确保 player 真的在播
+        if engine.isRunning && !player.isPlaying {
+            player.play()
         }
     }
 
@@ -218,7 +232,7 @@ final class AudioSynth {
             samples = (0..<count).map { i in
                 let t = Double(i) / sampleRate
                 let sq = sin(2 * Double.pi * freq * t) >= 0 ? 1.0 : -1.0
-                return Float(sq * exp(-t * 55) * 0.35)
+                return Float(sq * exp(-t * 55) * 0.45)
             }
         case .shaker:
             let count = Int(sampleRate * 0.09)
@@ -228,7 +242,7 @@ final class AudioSynth {
                 let noise = Float.random(in: -1...1)
                 let hp = noise - last * 0.6
                 last = noise
-                return hp * Float(exp(-t * 40)) * 0.5
+                return hp * Float(exp(-t * 40)) * 0.65
             }
         }
         if let buffer = makeBuffer(samples: samples) {
