@@ -52,8 +52,13 @@ struct TunerView: View {
     }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 16) {
+        GeometryReader { geo in
+            // 按可用高度自适应：表盘和间距随屏幕缩小，保证一屏显示全部
+            let dialH = min(198, max(136, geo.size.height * 0.235))
+            let gap: CGFloat = geo.size.height < 720 ? 8 : 12
+            let stringH: CGFloat = geo.size.height < 720 ? 52 : 60
+            ScrollView(showsIndicators: false) {
+            VStack(spacing: gap) {
                 PageHeader(title: "调音器", showSettings: $showSettings)
 
                 HStack(spacing: 12) {
@@ -147,8 +152,10 @@ struct TunerView: View {
                     .padding(.top, 16)
 
                     TunerDial(cents: reading?.cents,
-                              inTune: (reading.map { abs($0.cents) <= 5 } ?? false))
-                        .frame(height: 215)
+                              inTune: (reading.map { abs($0.cents) <= 5 } ?? false),
+                              noteName: reading.map { NoteNames.midiName(targetMidi(string: $0.string)) },
+                              placeholder: autoMode ? "拨一根弦" : NoteNames.midiName(targetMidi(string: selectedString)))
+                        .frame(height: dialH)
                         .padding(.horizontal, 10)
 
                     VStack(spacing: 6) {
@@ -160,15 +167,15 @@ struct TunerView: View {
                                 .font(.system(size: 17, design: .monospaced))
                                 .foregroundColor(Palette.subInk)
                         } else {
-                            Text("— 音分")
+                            Text("-- 音分")
                                 .font(.system(size: 21, weight: .semibold, design: .rounded))
-                                .foregroundColor(Palette.subInk)
-                            Text("— Hz")
+                                .foregroundColor(Palette.subInk.opacity(0.7))
+                            Text("-- Hz")
                                 .font(.system(size: 17, design: .monospaced))
                                 .foregroundColor(Palette.subInk)
                         }
                     }
-                    .padding(.bottom, 22)
+                    .padding(.bottom, 14)
                 }
                 .xpCard(radius: 26)
 
@@ -176,7 +183,7 @@ struct TunerView: View {
                     .font(.system(size: 18, weight: .medium))
                     .foregroundColor(Palette.ink)
                     .multilineTextAlignment(.center)
-                    .frame(minHeight: 26)
+                    .frame(minHeight: 24)
 
                 // 六根弦
                 HStack(spacing: 9) {
@@ -205,7 +212,7 @@ struct TunerView: View {
                                         .foregroundColor(Palette.ink)
                                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 }
-                                .frame(height: 64)
+                                .frame(height: stringH)
                             }
                             .buttonStyle(.plain)
                             Text("第 \(6 - s) 弦")
@@ -227,7 +234,7 @@ struct TunerView: View {
                                 .foregroundColor(Palette.ink)
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 18)
+                        .padding(.vertical, 14)
                         .background(Palette.card)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -247,15 +254,17 @@ struct TunerView: View {
                         }
                         .foregroundColor(detector.isRunning ? Palette.ink : .white)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 18)
+                        .padding(.vertical, 14)
                         .background(detector.isRunning ? Palette.green : Palette.accent)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
                 }
             }
             .padding(.horizontal, 18)
-            .padding(.top, 8)
-            .padding(.bottom, 110)
+            .padding(.top, 6)
+            .padding(.bottom, 66)
+            .frame(minHeight: geo.size.height, alignment: .top)
+            }
         }
         .onAppear {
             detector.start()
@@ -290,6 +299,8 @@ struct TunerView: View {
 struct TunerDial: View {
     let cents: Double?
     let inTune: Bool
+    let noteName: String?
+    let placeholder: String
 
     var body: some View {
         GeometryReader { geo in
@@ -328,11 +339,23 @@ struct TunerDial: View {
                     .foregroundColor(Palette.subInk)
                     .position(x: center.x + radius * 0.98, y: center.y - radius * 0.16)
 
-                // 中心音名横条
-                Capsule()
-                    .fill(inTune ? Palette.greenDeep : Palette.ink)
-                    .frame(width: 118, height: 13)
-                    .position(x: center.x, y: center.y - radius * 0.42)
+                // 中心音名：检测到显示大音名，未检测显示浅色占位
+                Group {
+                    if let noteName {
+                        Text(noteName)
+                            .font(.system(size: 54, weight: .bold, design: .rounded))
+                            .foregroundColor(inTune ? Palette.greenDeep : Palette.ink)
+                    } else {
+                        VStack(spacing: 4) {
+                            PickGlyph(size: 22, color: Palette.subInk.opacity(0.45))
+                            Text(placeholder)
+                                .font(.system(size: 20, weight: .semibold, design: .rounded))
+                                .foregroundColor(Palette.subInk.opacity(0.6))
+                        }
+                    }
+                }
+                .frame(height: 64)
+                .position(x: center.x, y: center.y - radius * 0.42)
 
                 // 拨片指示点
                 let clamped = max(-100, min(100, cents ?? 0))

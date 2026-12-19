@@ -322,7 +322,7 @@ struct TheoryView: View {
             }
             .padding(.horizontal, 18)
             .padding(.top, 8)
-            .padding(.bottom, 110)
+            .padding(.bottom, 66)
         }
     }
 

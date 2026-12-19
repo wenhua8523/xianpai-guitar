@@ -8,28 +8,62 @@ final class AudioSynth {
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
     private let sampleRate: Double = 44100
-    private var started = false
     private var bufferCache: [String: AVAudioPCMBuffer] = [:]
+    /// 调音器录音中时为 true：此时保持 .playAndRecord，不切回 .playback
+    var recordingActive = false
 
     private init() {
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: format)
+        engine.mainMixerNode.outputVolume = 1
+        player.volume = 1
+        // 中断/路由变化后引擎可能被系统停掉，恢复时自动重启
+        NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            guard let self,
+                  let typeRaw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  AVAudioSession.InterruptionType(rawValue: typeRaw) == .ended else { return }
+            self.ensureStarted()
+        }
+        NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
+        ) { [weak self] _ in
+            self?.ensureStarted()
+        }
     }
 
+    /// 配置音频会话并确保引擎在跑。每次播放前都调用（幂等、开销小），
+    /// 避免会话被调音器/系统改掉或引擎被停后一直无声。
     func ensureStarted() {
-        if started { return }
+        let session = AVAudioSession.sharedInstance()
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .default,
-                                    options: [.defaultToSpeaker, .mixWithOthers])
+            if recordingActive {
+                // 录音中：保持 playAndRecord 并强制走扬声器，参考音也能外放
+                if session.category != .playAndRecord {
+                    try session.setCategory(.playAndRecord, mode: .default,
+                                            options: [.defaultToSpeaker])
+                }
+            } else if session.category != .playback {
+                // .playback 不受静音开关影响
+                try session.setCategory(.playback, mode: .default, options: [])
+            }
             try session.setActive(true)
-            try engine.start()
-            player.play()
-            started = true
-        } catch {
-            // 静默失败：无音频设备时不崩溃
+        } catch { }
+        if !engine.isRunning {
+            engine.prepare()
+            do { try engine.start() } catch { }
         }
+        if engine.isRunning && !player.isPlaying {
+            player.play()
+        }
+    }
+
+    /// 停止录音后切回纯播放会话
+    func configureForPlayback() {
+        recordingActive = false
+        ensureStarted()
     }
 
     private func makeBuffer(samples: [Float]) -> AVAudioPCMBuffer? {

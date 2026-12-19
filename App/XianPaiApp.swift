@@ -8,6 +8,7 @@ struct XianPaiApp: App {
         WindowGroup {
             ContentView()
                 .preferredColorScheme(colorScheme)
+                .onAppear { AudioSynth.shared.ensureStarted() }
         }
     }
 

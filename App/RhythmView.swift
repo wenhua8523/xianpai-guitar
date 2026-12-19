@@ -170,7 +170,7 @@ struct RhythmView: View {
             }
             .padding(.horizontal, 18)
             .padding(.top, 8)
-            .padding(.bottom, 110)
+            .padding(.bottom, 66)
         }
         .onDisappear { player.stop() }
         .sheet(item: $selected) { pattern in

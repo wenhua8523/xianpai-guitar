@@ -37,28 +37,28 @@ struct ContentView: View {
                 Button {
                     tab = i
                 } label: {
-                    VStack(spacing: 4) {
+                    VStack(spacing: 2) {
                         Image(systemName: tabs[i].1)
-                            .font(.system(size: 21, weight: .medium))
+                            .font(.system(size: 18, weight: .medium))
                         Text(tabs[i].0)
-                            .font(.system(size: 13, weight: tab == i ? .bold : .medium))
+                            .font(.system(size: 11, weight: tab == i ? .bold : .medium))
                     }
                     .foregroundColor(tab == i ? Palette.tabSelectedFg : Palette.subInk)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 11)
+                    .padding(.vertical, 6)
                     .background(tab == i ? Palette.tabSelectedBg : Color.clear)
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(6)
+        .padding(4)
         .background(Palette.card.opacity(0.96))
-        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
             .stroke(Palette.line.opacity(0.55), lineWidth: 1))
         .shadow(color: Color.black.opacity(0.10), radius: 16, x: 0, y: 6)
-        .padding(.horizontal, 14)
-        .padding(.bottom, 8)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 2)
     }
 }

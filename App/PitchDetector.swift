@@ -30,9 +30,12 @@ final class PitchDetector: ObservableObject {
     private func beginCapture() {
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .measurement,
-                                    options: [.defaultToSpeaker, .mixWithOthers])
+            // mode 用 .default 而不是 .measurement：measurement 会压低/关掉输出处理，
+            // 导致聆听时参考音几乎听不见；defaultToSpeaker 保证外放
+            try session.setCategory(.playAndRecord, mode: .default,
+                                    options: [.defaultToSpeaker])
             try session.setActive(true)
+            AudioSynth.shared.recordingActive = true
         } catch { }
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
@@ -51,6 +54,8 @@ final class PitchDetector: ObservableObject {
     func stop() {
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
+        // 切回 .playback，保证之后节拍器/扫弦/参考音正常外放且不受静音开关影响
+        AudioSynth.shared.configureForPlayback()
         isRunning = false
         frequency = nil
         level = 0

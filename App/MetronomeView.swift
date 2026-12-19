@@ -97,8 +97,12 @@ struct MetronomeView: View {
     private let meters: [(Int, Int)] = [(2, 4), (3, 4), (4, 4), (6, 8), (3, 8), (5, 4), (7, 8), (12, 8)]
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 16) {
+        GeometryReader { geo in
+            // 摆针/圆盘高度随屏幕自适应，保证一屏显示全部
+            let stageH = min(268, max(190, geo.size.height * 0.33))
+            let gap: CGFloat = geo.size.height < 720 ? 8 : 12
+            ScrollView(showsIndicators: false) {
+            VStack(spacing: gap) {
                 PageHeader(title: "节拍器", showSettings: $showSettings)
 
                 // 模式切换
@@ -111,7 +115,7 @@ struct MetronomeView: View {
                                 .font(.system(size: 17, weight: mode == i ? .bold : .medium))
                                 .foregroundColor(mode == i ? Palette.ink : Palette.subInk)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 13)
+                                .padding(.vertical, 10)
                                 .background(mode == i ? Palette.card : Color.clear)
                                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
@@ -124,13 +128,13 @@ struct MetronomeView: View {
 
                 if mode == 0 {
                     PendulumView(angle: model.pendulumAngle, bpm: Int(model.bpm))
-                        .frame(height: 300)
+                        .frame(height: stageH)
                 } else {
                     DiscView(bpm: Int(model.bpm), isPlaying: model.isPlaying,
                              currentBeat: model.currentBeat, beatsPerBar: model.beatsPerBar) {
                         model.toggle()
                     }
-                    .frame(height: 300)
+                    .frame(height: stageH)
                 }
 
                 if mode == 0 {
@@ -141,7 +145,7 @@ struct MetronomeView: View {
                                 .foregroundColor(Palette.ink)
                         }
                         Text("\(Int(model.bpm))")
-                            .font(.system(size: 56, weight: .bold, design: .rounded))
+                            .font(.system(size: 44, weight: .bold, design: .rounded))
                             .foregroundColor(Palette.ink)
                         Text("BPM")
                             .font(.system(size: 16, weight: .semibold))
@@ -232,14 +236,16 @@ struct MetronomeView: View {
                     }
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 19)
+                    .padding(.vertical, 14)
                     .background(Palette.accent)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
             }
             .padding(.horizontal, 18)
-            .padding(.top, 8)
-            .padding(.bottom, 110)
+            .padding(.top, 6)
+            .padding(.bottom, 66)
+            .frame(minHeight: geo.size.height, alignment: .top)
+            }
         }
         .onDisappear { model.stop() }
         .confirmationDialog("选择拍号", isPresented: $showMeterPicker, titleVisibility: .visible) {
