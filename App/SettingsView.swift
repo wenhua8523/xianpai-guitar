@@ -16,7 +16,7 @@ struct SettingsView: View {
             case .watch: return "Apple Watch 抬腕调音"
             case .help: return "帮助"
             case .privacy: return "隐私"
-            case .about: return "关于弦拍"
+            case .about: return "关于弦外"
             }
         }
     }
@@ -127,7 +127,7 @@ struct SettingsView: View {
                     }
                     .xpCard(radius: 20)
 
-                    Text("弦拍 1.0 · 愿你每次拨弦都准")
+                    Text("弦外 1.0 · 愿你每次拨弦都准")
                         .font(.system(size: 14))
                         .foregroundColor(Palette.subInk)
                         .padding(.top, 4)
@@ -259,7 +259,7 @@ struct SettingsDetailPage: View {
         case .watch:
             VStack(alignment: .leading, spacing: 14) {
                 paragraph("手表版还在路上。")
-                paragraph("第一版弦拍先把手机上的调音、节拍、和弦、节奏和乐理做扎实，Apple Watch 抬腕调音暂时还没有，咱不假装有。")
+                paragraph("第一版弦外先把手机上的调音、节拍、和弦、节奏和乐理做扎实，Apple Watch 抬腕调音暂时还没有，咱不假装有。")
                 paragraph("现在调音时把手机放在音孔附近，自动模式会认出你拨的是哪根弦，调准了会震一下提醒你。")
             }
         case .help:
@@ -272,7 +272,7 @@ struct SettingsDetailPage: View {
             }
         case .privacy:
             VStack(alignment: .leading, spacing: 14) {
-                paragraph("弦拍不联网、不收集任何数据。")
+                paragraph("弦外不联网、不收集任何数据。")
                 paragraph("麦克风只在调音器页打开时用于实时分析音高，声音不会被录制、保存或上传，离开调音器页就停止聆听。")
                 paragraph("你的设置（外观、调弦等）只保存在这台手机本地。")
             }
@@ -281,7 +281,7 @@ struct SettingsDetailPage: View {
                 HStack(spacing: 14) {
                     PickGlyph(size: 54).rotationEffect(.degrees(12))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("弦拍")
+                        Text("弦外")
                             .font(.system(size: 26, weight: .bold, design: .rounded))
                             .foregroundColor(Palette.ink)
                         Text("吉他工具箱 · 版本 1.0")
@@ -289,7 +289,7 @@ struct SettingsDetailPage: View {
                             .foregroundColor(Palette.subInk)
                     }
                 }
-                paragraph("弦拍是一款为练琴日常做的小工具：调音、节拍、和弦、节奏、乐理五件套，打开就能用，全部免费。")
+                paragraph("弦外是一款为练琴日常做的小工具：调音、节拍、和弦、节奏、乐理五件套，打开就能用，全部免费。")
                 paragraph("所有声音都是实时合成的，不占地方，也不联网。愿你每次拨弦都准，每次扫弦都稳。")
             }
         }

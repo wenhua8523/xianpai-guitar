@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// 弦拍配色：暖米底 + 橙红 + 暖绿，深色模式自动适配。
+/// 弦外配色：暖米底 + 橙红 + 暖绿，深色模式自动适配。
 enum Palette {
     static func dynamic(light: UIColor, dark: UIColor) -> Color {
         Color(uiColor: UIColor { trait in

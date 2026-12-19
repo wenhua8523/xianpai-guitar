@@ -37,7 +37,7 @@ struct TunerView: View {
 
     private var hintText: String {
         if detector.permissionDenied {
-            return "麦克风权限没开，去系统设置里允许弦拍使用麦克风。"
+            return "麦克风权限没开，去系统设置里允许弦外使用麦克风。"
         }
         if !detector.isRunning {
             return "点开始聆听，拨一根弦就能调。"
