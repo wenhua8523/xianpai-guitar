@@ -20,12 +20,12 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: 弦拍
+        CFBundleDisplayName: 弦外
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
           UISceneConfigurations: {}
-        NSMicrophoneUsageDescription: 弦拍需要用麦克风听你拨弦的声音，实时判断音高准不准。声音只在本机分析，不会录制或上传。
+        NSMicrophoneUsageDescription: 弦外需要用麦克风听你拨弦的声音，实时判断音高准不准。声音只在本机分析，不会录制或上传。
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
     settings:

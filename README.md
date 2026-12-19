@@ -1,4 +1,4 @@
-# 弦拍 · 吉他工具箱
+# 弦外 · 吉他工具箱
 
 原创 iOS 吉他工具箱：调音器 / 节拍器 / 和弦库 / 节奏型 / 乐理五合一，全部功能免费开放，无付费墙。
 
@@ -19,7 +19,7 @@
 2. Actions 会用 XcodeGen 生成工程、macOS runner 编译未签名 App、打包成 `XianPai-unsigned.ipa` 并上传为 artifact `XianPai-unsigned-ipa`。
 3. 下载 IPA 后用自己的证书签名安装即可（无特殊 entitlements，普通重签就行；麦克风权限说明已写在 Info.plist）。
 
-部署目标 iOS 17.0，Bundle ID `com.hao.xianpai`，显示名「弦拍」。
+部署目标 iOS 17.0，Bundle ID `com.hao.xianpai`，显示名「弦外」。
 
 ## 目录结构
 
